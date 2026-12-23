@@ -1,0 +1,19 @@
+{
+  "name": "mall4cloud-multishop",
+  "system": "mall4cloud",
+  "role": "SERVICE",
+  "description": "商家端后台业务：店铺用户、店铺装修、商家运营相关接口。",
+  "techStack": "Java 17 / Spring Boot 4.0.3 / Spring Cloud / Nacos / Maven",
+  "isEntry": false,
+  "allowAgentModify": true,
+  "buildCommand": "mvn -q -DskipTests package",
+  "testCommand": "mvn -q test",
+  "dependsOn": [
+    "mall4cloud-common-api"
+  ],
+  "modules": [
+    "mall4cloud-multishop"
+  ],
+  "language": "Java",
+  "port": 9103
+}
