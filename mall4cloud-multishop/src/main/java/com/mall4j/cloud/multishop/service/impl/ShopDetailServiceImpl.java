@@ -3,6 +3,9 @@ package com.mall4j.cloud.multishop.service.impl;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
+import com.mall4j.cloud.multishop.constant.ShopStatus;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import com.mall4j.cloud.api.auth.bo.UserInfoInTokenBO;
 import com.mall4j.cloud.api.auth.constant.SysTypeEnum;
 import com.mall4j.cloud.api.auth.dto.AuthAccountDTO;
@@ -145,6 +148,37 @@ public class ShopDetailServiceImpl implements ShopDetailService {
         shopDetailDTO.setShopId(newShopDetail.getShopId());
         // 创建账号
         createShopAccount(shopDetailDTO, StatusEnum.ENABLE);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void changeShopStatus(Long shopId, Integer shopStatus) {
+        if (Objects.isNull(shopId)) {
+            throw new Mall4cloudException("店铺不存在");
+        }
+        if (!Objects.equals(ShopStatus.STOP.value(), shopStatus) && !Objects.equals(ShopStatus.OPEN.value(), shopStatus)) {
+            throw new Mall4cloudException("店铺营业状态不合法");
+        }
+        ShopDetailVO shopDetailVO = shopDetailMapper.getByShopId(shopId);
+        if (Objects.isNull(shopDetailVO)) {
+            throw new Mall4cloudException("店铺不存在或已删除");
+        }
+        // 幂等：目标状态与当前状态一致时直接成功，不修改其他店铺资料
+        if (Objects.equals(shopDetailVO.getShopStatus(), shopStatus)) {
+            return;
+        }
+        shopDetailMapper.changeSpuStatus(shopId, shopStatus);
+        // 事务提交后再失效店铺查询缓存，保证状态对外可见时缓存已失效
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    removeCacheByShopId(shopId);
+                }
+            });
+        } else {
+            removeCacheByShopId(shopId);
+        }
     }
 
     @Override

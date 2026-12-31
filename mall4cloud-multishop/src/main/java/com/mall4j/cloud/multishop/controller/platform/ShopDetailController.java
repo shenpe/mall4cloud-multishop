@@ -9,6 +9,7 @@ import com.mall4j.cloud.common.response.ResponseEnum;
 import com.mall4j.cloud.common.response.ServerResponseEntity;
 import com.mall4j.cloud.common.security.AuthUserContext;
 import com.mall4j.cloud.multishop.dto.ShopDetailDTO;
+import com.mall4j.cloud.multishop.dto.ShopStatusDTO;
 import com.mall4j.cloud.multishop.dto.UpdateShopPasswordDTO;
 import com.mall4j.cloud.multishop.model.ShopDetail;
 import com.mall4j.cloud.multishop.service.ShopDetailService;
@@ -67,6 +68,13 @@ public class ShopDetailController {
     @Operation(summary = "更新店铺" , description = "更新店铺")
     public ServerResponseEntity<Void> updateShop(@RequestBody ShopDetailDTO shopDetailDTO) {
         shopDetailService.update(BeanUtil.map(shopDetailDTO, ShopDetail.class));
+        return ServerResponseEntity.success();
+    }
+
+    @PutMapping("/change_shop_status")
+    @Operation(summary = "平台端店铺停业/恢复营业治理", description = "平台运营对存在且未删除的店铺执行停业或恢复营业，重复操作幂等成功")
+    public ServerResponseEntity<Void> changeShopStatus(@Valid @RequestBody ShopStatusDTO shopStatusDTO) {
+        shopDetailService.changeShopStatus(shopStatusDTO.getShopId(), shopStatusDTO.getShopStatus());
         return ServerResponseEntity.success();
     }
 

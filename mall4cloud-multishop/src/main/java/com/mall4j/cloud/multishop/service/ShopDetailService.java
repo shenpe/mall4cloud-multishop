@@ -85,6 +85,14 @@ public interface ShopDetailService {
 	 */
 	void changeSpuStatus(Long shopId, Integer shopStatus);
 
+    /**
+     * 平台端店铺停业/恢复营业治理
+     *
+     * @param shopId     店铺id
+     * @param shopStatus 目标营业状态：0 停业中，1 营业中
+     */
+    void changeShopStatus(Long shopId, Integer shopStatus);
+
 	/**
 	 * 删除店铺缓存
 	 *
